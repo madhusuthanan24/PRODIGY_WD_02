@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A premium, high-performance stopwatch web application with lap tracking, keyboard shortcuts, and light/dark mode." />
+    <title>ChronoX — Premium Stopwatch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- ========== BACKGROUND PARTICLES ========== -->
+    <div class="bg-particles" aria-hidden="true">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <!-- ========== THEME TOGGLE ========== -->
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle Theme (T)">
+      <span class="theme-icon">🌙</span>
+    </button>
+
+    <!-- ========== MAIN APP ========== -->
+    <main class="app-container">
+
+      <!-- Header -->
+      <header class="app-header">
+        <h1 class="app-title">Chrono<span class="accent">X</span></h1>
+        <p class="app-subtitle">High-Performance Stopwatch</p>
+      </header>
+
+      <!-- Timer Section -->
+      <section class="timer-section" aria-label="Stopwatch timer">
+
+        <!-- SVG Progress Ring -->
+        <div class="ring-wrapper" aria-hidden="true">
+          <svg class="progress-ring" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer glow ring -->
+            <circle class="ring-bg" cx="150" cy="150" r="130" />
+            <!-- Animated progress arc -->
+            <circle class="ring-progress" id="ring-progress" cx="150" cy="150" r="130" />
+            <!-- Tick marks -->
+            <g class="tick-marks" id="tick-marks"></g>
+          </svg>
+
+          <!-- Time Display inside ring -->
+          <div class="timer-display" id="timer-display" role="timer" aria-live="off" aria-label="Elapsed time">
+            <span class="time-main" id="time-main">00:00:00</span>
+            <span class="time-ms" id="time-ms">.000</span>
+          </div>
+
+          <!-- Ticking dot animation -->
+          <div class="tick-dot" id="tick-dot" aria-hidden="true"></div>
+        </div>
+
+        <!-- Status badge -->
+        <div class="status-badge" id="status-badge" aria-live="polite">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-text" id="status-text">Ready</span>
+        </div>
+
+      </section>
+
+      <!-- Control Buttons -->
+      <section class="controls" aria-label="Stopwatch controls">
+        <button id="btn-lap" class="btn btn-lap" disabled title="Lap (L)" aria-label="Record lap time">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <span>Lap</span>
+          <kbd>L</kbd>
+        </button>
+
+        <button id="btn-start" class="btn btn-start" title="Start / Pause (Space)" aria-label="Start stopwatch">
+          <svg class="btn-icon play-icon" id="play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+          <svg class="btn-icon pause-icon hidden" id="pause-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span id="btn-start-text">Start</span>
+          <kbd>Space</kbd>
+        </button>
+
+        <button id="btn-reset" class="btn btn-reset" title="Reset (R)" aria-label="Reset stopwatch">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.9L1 10"/></svg>
+          <span>Reset</span>
+          <kbd>R</kbd>
+        </button>
+      </section>
+
+      <!-- Summary Stats -->
+      <section class="summary-stats" id="summary-stats" aria-label="Session statistics">
+        <div class="stat-card">
+          <span class="stat-label">Total Laps</span>
+          <span class="stat-value" id="stat-laps">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Best Lap</span>
+          <span class="stat-value accent" id="stat-best">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Worst Lap</span>
+          <span class="stat-value danger" id="stat-worst">—</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Avg Lap</span>
+          <span class="stat-value" id="stat-avg">—</span>
+        </div>
+      </section>
+
+      <!-- Lap List -->
+      <section class="lap-section" aria-label="Lap history">
+        <div class="lap-header">
+          <h2 class="lap-title">Lap History</h2>
+          <button id="btn-clear-laps" class="btn-clear" aria-label="Clear all laps" style="display:none;">Clear All</button>
+        </div>
+        <div class="lap-list-wrapper">
+          <table class="lap-table" id="lap-table" aria-label="Lap times">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Lap Time</th>
+                <th scope="col">Total Time</th>
+                <th scope="col">Δ Prev</th>
+              </tr>
+            </thead>
+            <tbody id="lap-body">
+              <!-- Laps injected here -->
+            </tbody>
+          </table>
+          <div class="lap-empty" id="lap-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <p>No laps recorded yet.</p>
+            <p class="lap-empty-hint">Press <kbd>L</kbd> while running to record a lap.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Keyboard Shortcuts guide -->
+      <footer class="shortcuts-footer" aria-label="Keyboard shortcuts">
+        <div class="shortcut"><kbd>Space</kbd> Start / Pause</div>
+        <div class="shortcut"><kbd>R</kbd> Reset</div>
+        <div class="shortcut"><kbd>L</kbd> Lap</div>
+        <div class="shortcut"><kbd>T</kbd> Theme</div>
+      </footer>
+
+    </main>
+
+    <!-- Audio context for click sounds (generated via Web Audio API) -->
+    <script src="script.js"></script>
+  </body>
+</html>
